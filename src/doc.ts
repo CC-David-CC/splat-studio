@@ -13,6 +13,7 @@ import { Splat } from './splat';
 import { writeResourceFile } from './splat-serialize';
 import { Transform } from './transform';
 import { i18n } from './ui/localization';
+import { workspaceFiles } from './webos-files';
 
 // ts compiler and vscode find this type, but eslint does not
 type FilePickerAcceptType = unknown;
@@ -112,7 +113,7 @@ const registerDocEvents = (scene: Scene, events: Events) => {
 
     // load the document from the given file. `handle` is the file's handle when
     // known, so a later save over the same file can be recognised
-    const loadDocument = async (file: File, handle?: FileSystemFileHandle) => {
+    const loadDocument = async (file: File, handle?: FileSystemFileHandle, throwOnError = false) => {
         events.fire('startSpinner');
 
         // Create streaming ZIP reader from the file
@@ -223,6 +224,7 @@ const registerDocEvents = (scene: Scene, events: Events) => {
                 pivot.place(transform);
             }
         } catch (error) {
+            if (throwOnError) throw error;
             await events.invoke('showPopup', {
                 type: 'error',
                 header: i18n.t('doc.load-failed'),
@@ -300,6 +302,7 @@ const registerDocEvents = (scene: Scene, events: Events) => {
         stream?: FileSystemWritableFileStream;
         filename?: string;
         compact?: boolean;
+        throwOnError?: boolean;
     }) => {
         events.fire('startSpinner');
 
@@ -365,6 +368,7 @@ const registerDocEvents = (scene: Scene, events: Events) => {
             await options.stream?.abort().catch(() => {
                 /* the writer may already have aborted */
             });
+            if (options.throwOnError) throw error;
             await events.invoke('showPopup', {
                 type: 'error',
                 header: i18n.t('doc.save-failed'),
@@ -424,6 +428,17 @@ const registerDocEvents = (scene: Scene, events: Events) => {
         return true;
     });
 
+    events.function('doc.loadWorkspace', async (file: File) => {
+        await loadDocument(file, undefined, true);
+        events.fire('doc.setName', file.name);
+        events.fire('doc.saved');
+        return true;
+    });
+
+    events.function('doc.writeWorkspace', (stream: FileSystemWritableFileStream) =>
+        saveDocument({ stream, throwOnError: true })
+    );
+
     // handle document file being dropped
     // NOTE: on chrome it's possible to get the FileSystemFileHandle from the DataTransferItem
     // (which would result in more seamless user experience), but this is not yet supported in
@@ -473,6 +488,7 @@ const registerDocEvents = (scene: Scene, events: Events) => {
     };
 
     events.function('doc.open', async () => {
+        if (workspaceFiles) return workspaceFiles.open();
         if (!events.invoke('scene.empty') && !(await getResetConfirmation())) {
             return false;
         }
@@ -530,6 +546,7 @@ const registerDocEvents = (scene: Scene, events: Events) => {
     });
 
     events.function('doc.save', async () => {
+        if (workspaceFiles) return workspaceFiles.save(false);
         if (documentFileHandle) {
             try {
                 if (await writeDocument(documentFileHandle)) {
@@ -546,6 +563,7 @@ const registerDocEvents = (scene: Scene, events: Events) => {
     });
 
     events.function('doc.saveAs', async () => {
+        if (workspaceFiles) return workspaceFiles.save(true);
         try {
             const hasFilePicker = !!window.showDirectoryPicker;
             const directory = hasFilePicker ? await events.invoke('scene.getExportDirectory') : undefined;

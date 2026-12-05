@@ -14,10 +14,12 @@
              left behind by earlier versions, so stale clients stop serving old
              builds. Can be removed once pre-v3 clients have cycled through. -->
         <script>
-            navigator.serviceWorker?.getRegistrations().then(regs => regs.forEach(reg => reg.unregister()));
-            window.caches?.keys().then(keys => keys.forEach((key) => {
-                if (key.startsWith('superSplat-v')) caches.delete(key);
-            }));
+            if (!window.frameElement?.splatStudioFiles) {
+                navigator.serviceWorker?.getRegistrations().then(regs => regs.forEach(reg => reg.unregister()));
+                window.caches?.keys().then(keys => keys.forEach((key) => {
+                    if (key.startsWith('superSplat-v')) caches.delete(key);
+                }));
+            }
         </script>
 
         <!-- Never let dropped files fall through to the browser, which opens

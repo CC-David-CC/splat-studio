@@ -44,6 +44,7 @@ import { EditorUI } from './ui/editor';
 import { i18n } from './ui/localization';
 import { registerSelectCursor } from './ui/select-cursor';
 import { registerWebMCP } from './webmcp';
+import { registerWorkspaceFiles, workspaceFiles } from './webos-files';
 
 declare global {
     interface LaunchParams {
@@ -319,6 +320,8 @@ const main = async () => {
 
     // load async models
     scene.start();
+    registerWorkspaceFiles(events);
+    if (workspaceFiles) return;
 
     // handle load params
     const loadList = url.searchParams.getAll('load');

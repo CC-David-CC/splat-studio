@@ -57,7 +57,10 @@ const registerEditorEvents = (events: Events, editHistory: EditHistory, scene: S
         return selected?.visible ? [selected] : [];
     };
 
-    let lastExportCursor = 0;
+    let lastSavedEdit: unknown;
+    let lastSavedLayers: unknown[] = [];
+    const getEdit = () => editHistory.history[editHistory.cursor - 1];
+    const getLayers = () => (events.invoke('scene.allSplats') as Splat[] | undefined) ?? [];
 
     // add unsaved changes warning message.
     window.addEventListener('beforeunload', (e) => {
@@ -78,7 +81,8 @@ const registerEditorEvents = (events: Events, editHistory: EditHistory, scene: S
     events.on('scene.clear', () => {
         scene.clear();
         editHistory.clear();
-        lastExportCursor = 0;
+        lastSavedEdit = undefined;
+        lastSavedLayers = [];
     });
 
     // When a splat is destroyed, drop the edit operations that reference it: they
@@ -121,12 +125,21 @@ const registerEditorEvents = (events: Events, editHistory: EditHistory, scene: S
     const viewSnapshot = () => JSON.stringify(events.invoke('docSerialize.view'));
 
     events.function('scene.dirty', () => {
-        return editHistory.cursor !== lastExportCursor || viewSnapshot() !== savedView;
+        const layers = getLayers();
+        return (
+            getEdit() !== lastSavedEdit ||
+            viewSnapshot() !== savedView ||
+            layers.length !== lastSavedLayers.length ||
+            layers.some((layer, index) => layer !== lastSavedLayers[index])
+        );
     });
 
-    events.on('doc.saved', () => {
-        lastExportCursor = editHistory.cursor;
-        savedView = viewSnapshot();
+    const documentRevision = () => ({ edit: getEdit(), view: viewSnapshot(), layers: getLayers() });
+    events.function('doc.revision', documentRevision);
+    events.on('doc.saved', (revision = documentRevision()) => {
+        lastSavedEdit = revision.edit;
+        savedView = revision.view;
+        lastSavedLayers = revision.layers;
     });
 
     // force render on some events

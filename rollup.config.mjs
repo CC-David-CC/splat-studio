@@ -49,6 +49,7 @@ const application = {
     plugins: [
         copyAndWatch({
             targets: [
+                { src: 'webos/index.mjs' },
                 {
                     src: 'src/index.html',
                     transform: (contents) => {

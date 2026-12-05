@@ -42,6 +42,7 @@ import {
 } from './splat-serialize';
 import type { ImportChoice } from './ui/import-review-dialog';
 import { i18n } from './ui/localization';
+import { workspaceFiles } from './webos-files';
 
 // ts compiler and vscode find this type, but eslint does not
 type FilePickerAcceptType = unknown;
@@ -704,6 +705,7 @@ const initFileHandler = (scene: Scene, events: Events, dropTarget: HTMLElement) 
     );
 
     events.function('scene.import', async () => {
+        if (workspaceFiles) return workspaceFiles.import();
         if (fileSelector) {
             fileSelector.click();
         } else {
@@ -969,6 +971,7 @@ const initFileHandler = (scene: Scene, events: Events, dropTarget: HTMLElement) 
     let exporting = false;
 
     events.function('scene.export', async (exportType: ExportType) => {
+        if (workspaceFiles && exportType === 'ply') return workspaceFiles.exportPly();
         if (exporting) return;
         exporting = true;
         try {

@@ -7,6 +7,7 @@ import { version as appVersion } from '../package.json';
 
 import { main } from './main';
 import { i18n } from './ui/localization';
+import { workspaceFiles } from './webos-files';
 
 // print out versions of dependent packages
 // NOTE: add dummy style reference to prevent tree shaking
@@ -42,6 +43,7 @@ main().catch((err) => {
     const dom = window.document.createElement('div');
     dom.id = 'startup-error';
     dom.textContent = message;
+    workspaceFiles?.failed(new Error(message, { cause: err }));
 
     window.document.body.replaceChildren(dom);
 });
