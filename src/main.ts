@@ -86,6 +86,12 @@ const getURLArgs = () => {
     return config;
 };
 
+class WebGPUInitializationError extends Error {
+    constructor(cause?: unknown) {
+        super('WebGPU is unavailable', { cause });
+    }
+}
+
 const main = async () => {
     // root events object
     const events = new Events();
@@ -141,13 +147,13 @@ const main = async () => {
         stencil: false,
         xrCompatible: false,
         powerPreference: 'high-performance'
+    }).catch((cause: unknown) => {
+        throw new WebGPUInitializationError(cause);
     });
 
     if (graphicsDevice.deviceType !== DEVICETYPE_WEBGPU) {
         graphicsDevice.destroy();
-        throw new Error(
-            'WebGPU is unavailable on this device. Enable graphics acceleration or try a WebGPU-capable browser.'
-        );
+        throw new WebGPUInitializationError();
     }
 
     events.function('scene.gpu', () => {
@@ -382,4 +388,4 @@ const main = async () => {
     }
 };
 
-export { main };
+export { main, WebGPUInitializationError };

@@ -5,7 +5,7 @@ import { version as engineVersion, revision as engineRevision } from 'playcanvas
 
 import { version as appVersion } from '../package.json';
 
-import { main } from './main';
+import { main, WebGPUInitializationError } from './main';
 import { i18n } from './ui/localization';
 import { workspaceFiles } from './webos-files';
 
@@ -22,7 +22,7 @@ main().catch((err) => {
     console.error(err);
 
     const [key, fallback] =
-        window.navigator.gpu && !err.message?.startsWith('WebGPU is unavailable')
+        window.navigator.gpu && !(err instanceof WebGPUInitializationError)
             ? ['startup.failed', 'SuperSplat failed to start. See the browser console for details.']
             : [
                   'startup.webgpu-unavailable',
