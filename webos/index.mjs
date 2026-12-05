@@ -54,6 +54,7 @@ export function mount(host) {
         frame.inert = true;
         return job.catch((error) => {
             if (!signal.aborted && error.name !== 'AbortError') {
+                console.error(error);
                 notify(error.status === 409 ? 'The path changed or already exists in Files. Use a different name to keep your edits.' : error.message);
             }
         }).finally(() => {
@@ -114,12 +115,12 @@ export function mount(host) {
             signal, previousRevision: previous?.acceptedRevision ?? null
         });
         check();
-        if (receipt.sha256 !== sha256 || typeof receipt.acceptedRevision !== 'string' || !receipt.acceptedRevision) {
+        if (receipt.sha256 !== sha256 || receipt.bytes !== data.size) {
             throw new Error('Files did not confirm this write. Your edits are still open.');
         }
         const filename = path.split('/').at(-1);
         if (project && editor.acceptSave(output.revision, filename)) {
-            bind({ path, sha256, acceptedRevision: receipt.acceptedRevision });
+            bind({ path, sha256, acceptedRevision: receipt.acceptedRevision ?? null });
         }
         notify('Saved ' + filename + (project && editor.dirty() ? ' · New edits are unsaved' : ''));
     }
