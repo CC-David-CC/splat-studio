@@ -1,5 +1,5 @@
 import { WebPCodec, WorkerQueue } from '@playcanvas/splat-transform';
-import { Color, createGraphicsDevice } from 'playcanvas';
+import { Color, createGraphicsDevice, DEVICETYPE_WEBGPU } from 'playcanvas';
 
 import { registerCameraPosesEvents } from './camera-poses';
 import { CommandQueue } from './command-queue';
@@ -142,6 +142,13 @@ const main = async () => {
         xrCompatible: false,
         powerPreference: 'high-performance'
     });
+
+    if (graphicsDevice.deviceType !== DEVICETYPE_WEBGPU) {
+        graphicsDevice.destroy();
+        throw new Error(
+            'WebGPU is unavailable on this device. Enable graphics acceleration or try a WebGPU-capable browser.'
+        );
+    }
 
     events.function('scene.gpu', () => {
         // Use the renderer's adapter, rather than requesting another GPU.

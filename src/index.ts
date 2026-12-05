@@ -21,12 +21,13 @@ console.log(
 main().catch((err) => {
     console.error(err);
 
-    const [key, fallback] = window.navigator.gpu
-        ? ['startup.failed', 'SuperSplat failed to start. See the browser console for details.']
-        : [
-              'startup.webgpu-unavailable',
-              'SuperSplat requires WebGPU, which this browser does not support. Please try the latest Chrome, Edge or Safari.'
-          ];
+    const [key, fallback] =
+        window.navigator.gpu && !err.message?.startsWith('WebGPU is unavailable')
+            ? ['startup.failed', 'SuperSplat failed to start. See the browser console for details.']
+            : [
+                  'startup.webgpu-unavailable',
+                  'SuperSplat requires WebGPU, which this browser does not support. Please try the latest Chrome, Edge or Safari.'
+              ];
 
     // i18n is initialized early in main(), but the failure may have hit before
     // that - fall back to english when the key can't resolve

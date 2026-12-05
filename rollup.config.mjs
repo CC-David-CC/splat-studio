@@ -24,6 +24,7 @@ const ENGINE_DIR = path.resolve(
 );
 const PCUI_DIR = path.resolve('node_modules/@playcanvas/pcui');
 const HREF = process.env.BASE_HREF || '';
+const iconFontUrl = /data:application\/font-woff;charset=utf-7;base64,([A-Za-z0-9+/=]+)/;
 
 const outputHeader = () => {
     const BLUE_OUT = '\x1b[34m';
@@ -53,10 +54,16 @@ const application = {
                 {
                     src: 'src/index.html',
                     transform: (contents) => {
-                        return contents.toString().replace('__BASE_HREF__', HREF);
+                        return contents.toString().replace('__BASE_TAG__', HREF ? `<base href="${HREF}">` : '');
                     }
                 },
                 { src: 'src/manifest.json' },
+                { src: 'src/startup.js' },
+                {
+                    src: 'node_modules/@playcanvas/pcui/dist/pcui-theme-grey.scss',
+                    destFilename: 'pcui-icons.woff',
+                    transform: (contents) => Buffer.from(contents.toString().match(iconFontUrl)[1], 'base64')
+                },
                 { src: 'static/images', dest: 'static' },
                 { src: 'static/icons', dest: 'static' },
                 { src: 'static/lib', dest: 'static' },
@@ -84,7 +91,7 @@ const application = {
             processor: (css) => {
                 return postcss([autoprefixer])
                     .process(css, { from: undefined })
-                    .then((result) => result.css);
+                    .then((result) => result.css.replaceAll(new RegExp(iconFontUrl, 'g'), './pcui-icons.woff'));
             },
             fileName: 'index.css',
             includePaths: [`${PCUI_DIR}/dist`],
