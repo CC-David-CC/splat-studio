@@ -17,7 +17,7 @@ export function mount(host) {
     const session = host.session();
     const element = document.createElement('section');
     element.className = 'window-content';
-    element.style.cssText = 'height:100%;min-height:0;display:flex;flex-direction:column';
+    element.style.cssText = 'min-height:0;display:flex;flex-direction:column';
     const frame = document.createElement('iframe');
     frame.title = 'Splat Studio';
     frame.style.cssText = 'width:100%;min-height:0;flex:1;border:0';
@@ -29,6 +29,7 @@ export function mount(host) {
 
     let context, editor, binding, pending, unregister;
     let paused = false;
+    let writing = false;
     const notify = (message) => { status.textContent = message; };
     function check() {
         signal.throwIfAborted();
@@ -44,8 +45,9 @@ export function mount(host) {
             acceptedRevision: file?.acceptedRevision ?? null
         });
     }
-    function run(action) {
+    function run(action, writesFiles = false) {
         if (pending || signal.aborted) return;
+        writing = writesFiles;
         pending = Promise.resolve().then(() => {
             check();
             return action();
@@ -59,6 +61,7 @@ export function mount(host) {
             }
         }).finally(() => {
             pending = null;
+            writing = false;
             frame.inert = paused;
         });
     }
@@ -140,11 +143,11 @@ export function mount(host) {
         save: (saveAs) => run(() => write({
             name: editor.projectName(), extension: '.ssproj', mime: 'application/x-supersplat',
             project: true, saveAs, serialize: editor.serializeProject
-        })),
+        }), true),
         exportPly: () => run(() => write({
             name: editor.exportName(), extension: '.ply', mime: 'application/ply',
             serialize: editor.serializePly
-        }))
+        }), true)
     } });
     const url = new URL('./index.html', import.meta.url);
     url.searchParams.set('webos', '');
@@ -174,7 +177,7 @@ export function mount(host) {
         element, ready,
         focus() { frame.focus({ preventScroll: true }); },
         async requestClose() {
-            if (pending) await pending.catch(() => {});
+            if (writing && pending) await pending.catch(() => {});
             return !editor?.dirty() || host.ui.confirm('Discard unsaved changes to this project?', {
                 confirmLabel: 'Discard', signal
             });

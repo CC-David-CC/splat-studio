@@ -223,6 +223,7 @@ const registerDocEvents = (scene: Scene, events: Events) => {
                 currentSelection.getPivot(transform);
                 pivot.place(transform);
             }
+            events.fire('doc.saved');
         } catch (error) {
             if (throwOnError) throw error;
             await events.invoke('showPopup', {
@@ -431,7 +432,6 @@ const registerDocEvents = (scene: Scene, events: Events) => {
     events.function('doc.loadWorkspace', async (file: File) => {
         await loadDocument(file, undefined, true);
         events.fire('doc.setName', file.name);
-        events.fire('doc.saved');
         return true;
     });
 
