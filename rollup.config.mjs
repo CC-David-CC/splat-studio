@@ -12,6 +12,7 @@ import scss from 'rollup-plugin-scss';
 import sass from 'sass';
 
 import copyAndWatch from './copy-and-watch.mjs';
+import { pcuiNumeric } from './webos/pcui-numeric.mjs';
 
 // prod is release build
 if (process.env.BUILD_TYPE === 'prod') {
@@ -48,6 +49,7 @@ const application = {
         sourcemap: true
     },
     plugins: [
+        pcuiNumeric(PCUI_DIR),
         copyAndWatch({
             targets: [
                 { src: 'webos/index.mjs' },
