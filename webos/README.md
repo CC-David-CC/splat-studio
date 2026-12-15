@@ -29,3 +29,23 @@ When upgrading PCUI, review its parser and remove the plugin if upstream
 supports CSP-safe input. Keep the script policy intact. Run `npm test` and
 `npm run build`, then import a PLY under the hosted policy. Verify Scale
 survives Tab, invalid input, undo, re-entry, save and reopen.
+
+## Browser compatibility checked December 15, 2026
+
+Splat Studio requires WebGPU. A WebGL 2 result alone does not establish
+that the browser can draw the scene.
+
+| Chromium renderer | Guest workflow with a 512-splat PLY |
+| --- | --- |
+| NVIDIA RTX PRO 6000 Blackwell | Two runs rendered and rotated the scene. Save As and reopen retained Scale 2. The browser used a virtual display with GPU compositing enabled. |
+| SwiftShader | Rendered and reopened with a test-only WebGPU override. Default software availability remains unverified. |
+
+For an end-to-end check, import a small PLY, focus it with F, then drag to
+orbit. Type 2 in Transform → Scale and press Tab. Invalid text should leave
+2 in place. Undo should return to 1. Re-enter 2, use Save As, close the
+window and reopen the project. Check the visible model and the value.
+
+Headless NVIDIA screenshots were black when GPU compositing was disabled.
+An independent WebGPU texture readback still contained the correct color.
+Resizing and minimizing produced zero-size texture warnings. Phone controls,
+large models, Intel graphics and signed-in recovery need further checks.
