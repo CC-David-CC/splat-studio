@@ -558,7 +558,9 @@ class Scene {
     private onUpdate(deltaTime: number) {
         this.cpuFrameStart = performance.now();
 
-        if (this.canvasResize) {
+        // Minimize and panel transitions can collapse the iframe. Keep the last
+        // valid backbuffer until ResizeObserver supplies a drawable size again.
+        if (this.canvasResize && this.canvasResize.width > 0 && this.canvasResize.height > 0) {
             this.canvas.width = this.canvasResize.width;
             this.canvas.height = this.canvasResize.height;
             this.canvasResize = null;
@@ -631,7 +633,7 @@ class Scene {
         this.app.graphicsDevice.gpuProfiler.enabled =
             (profiling || this.autoSampling || this.movingRender) && !this.lockedRenderMode && this.profilerHold === 0;
 
-        if (this.suspendRender || this.renderHold > 0) {
+        if (this.canvasResize || this.suspendRender || this.renderHold > 0) {
             this.app.renderNextFrame = false;
         } else if (this.lockedRenderMode) {
             this.app.renderNextFrame = this.lockedRender;

@@ -1,4 +1,4 @@
-import { Container, Element, Label } from '@playcanvas/pcui';
+import { Button, Container, Element, Label } from '@playcanvas/pcui';
 
 import type { Events } from '../events';
 import type { ExportChoices } from '../export-options';
@@ -117,10 +117,19 @@ class Menu extends Container {
             document.body.classList.toggle('collapsed');
         };
 
-        // collapse menu on mobile
-        if (document.body.clientWidth < 600) {
-            toggleCollapsed();
-        }
+        // Keep File available at narrow widths. The inspector opens separately
+        // so resizing the window never changes the desktop collapse preference.
+        const inspector = new Button({ id: 'menu-inspector' });
+        i18n.bindText(inspector, 'panel.scene');
+        inspector.dom.setAttribute('aria-controls', 'scene-panel');
+        inspector.dom.setAttribute('aria-expanded', 'false');
+        inspector.on('click', () => {
+            const open = document.body.classList.toggle('inspector-open');
+            inspector.dom.setAttribute('aria-expanded', String(open));
+            options.forEach((option) => {
+                option.menuPanel.hidden = true;
+            });
+        });
 
         const collapse = createSvg(collapseSvg);
         collapse.dom.classList.add('menu-icon');
@@ -173,6 +182,7 @@ class Menu extends Container {
         buttonsContainer.append(help);
         buttonsContainer.append(collapse);
         buttonsContainer.append(arrow);
+        buttonsContainer.append(inspector);
 
         menubar.append(buttonsContainer);
 
