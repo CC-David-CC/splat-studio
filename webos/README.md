@@ -47,5 +47,18 @@ window and reopen the project. Check the visible model and the value.
 
 Headless NVIDIA screenshots were black when GPU compositing was disabled.
 An independent WebGPU texture readback still contained the correct color.
-Resizing and minimizing produced zero-size texture warnings. Phone controls,
-large models, Intel graphics and signed-in recovery need further checks.
+
+## Small screens and window controls
+
+On a phone, open File → Import and choose a PLY. Tap Scene Manager to
+reach Transform. Close the panel to use the full canvas. In narrow desktop
+windows the same button opens the inspector. A minimized window now skips
+drawing until the canvas has a positive size again.
+
+Eight guest tests covered widths of 320, 390, 820 and 1366 CSS pixels on
+both renderers above. Import, orbit, editing and reopening finished in
+under 25 seconds in each automated run. Desktop tests included resizing,
+minimizing, restoring, maximizing and tiling. No zero-size texture warnings
+appeared. The tests used browser emulation for mobile layouts. Physical
+phones, on-screen keyboards, Intel graphics, large scenes and signed-in
+recovery on this revision still need checking.
